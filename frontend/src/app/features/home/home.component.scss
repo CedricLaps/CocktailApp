@@ -1,0 +1,115 @@
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1.4fr 1fr;
+  padding-top: 3rem;
+}
+
+.eyebrow {
+  color: #ffb36a;
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 5vw, 4.8rem);
+  line-height: 0.95;
+  margin: 0;
+  max-width: 10ch;
+}
+
+.lead {
+  color: #f6dbc4;
+  font-size: 1.1rem;
+  max-width: 56ch;
+}
+
+.hero__actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.button {
+  border-radius: 999px;
+  padding: 0.9rem 1.4rem;
+  text-decoration: none;
+}
+
+.button--primary {
+  background: linear-gradient(135deg, #ff8f4e, #ff5c39);
+  color: #fff7e8;
+}
+
+.button--ghost {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff7e8;
+}
+
+.hero__card {
+  align-self: end;
+  padding: 1.5rem;
+}
+
+.badge {
+  color: #ffb36a;
+  display: inline-block;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+
+.stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1.5rem;
+}
+
+.stats strong,
+.feature h3,
+.hero__card h2 {
+  display: block;
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+.stats span {
+  color: #d8c4b1;
+  font-size: 0.85rem;
+}
+
+.highlights {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feature {
+  padding: 1.5rem;
+}
+
+.feature p {
+  color: #f6dbc4;
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__actions {
+    flex-direction: column;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}

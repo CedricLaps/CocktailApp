@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cocktailhub}
+    username: ${SPRING_DATASOURCE_USERNAME:cocktailhub}
+    password: ${SPRING_DATASOURCE_PASSWORD:cocktailhub}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:c3VwZXItc2VjdXJlLWp3dC1zZWNyZXQtZm9yLWNvY2t0YWlsaHViLWRldmVsb3BtZW50LTEyMzQ1Ng==}
+    expiration: ${APP_JWT_EXPIRATION:86400000}
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    email: ${APP_ADMIN_EMAIL:admin@cocktailhub.dev}
+    password: ${APP_ADMIN_PASSWORD:Admin1234!}

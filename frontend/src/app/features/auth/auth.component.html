@@ -1,0 +1,50 @@
+<section class="content-block auth">
+  <div class="auth__intro">
+    <p class="eyebrow">JWT Authentication</p>
+    <h1>Einloggen oder Account anlegen und eigene Rezepte veroeffentlichen.</h1>
+    <p>
+      Du kannst dich direkt registrieren oder mit einem bestehenden Account einloggen. Nach dem
+      Login siehst du deinen aktiven Status im Header und kannst eigene Rezepte anlegen.
+    </p>
+  </div>
+
+  <form class="panel auth__form" (ngSubmit)="submit()">
+    <div class="mode-switch">
+      <button type="button" [class.is-active]="mode === 'register'" (click)="switchMode('register')">Registrieren</button>
+      <button type="button" [class.is-active]="mode === 'login'" (click)="switchMode('login')">Login</button>
+    </div>
+
+    @if (mode === 'register') {
+      <label>
+        Username
+        <input [(ngModel)]="form.username" name="username" placeholder="mixmaster-lena" />
+      </label>
+    }
+
+    <label>
+      E-Mail
+      <input [(ngModel)]="form.email" name="email" type="email" placeholder="name@cocktailhub.dev" />
+    </label>
+
+    <label>
+      Passwort
+      <input [(ngModel)]="form.password" name="password" type="password" placeholder="Mindestens 8 Zeichen" />
+    </label>
+
+    @if (errorMessage) {
+      <p class="form-message form-message--error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+      <p class="form-message form-message--success">{{ successMessage }}</p>
+    }
+
+    <button type="submit" [disabled]="isSubmitting">
+      {{
+        isSubmitting
+          ? (mode === 'register' ? 'Registrierung laeuft...' : 'Login laeuft...')
+          : (mode === 'register' ? 'Registrieren' : 'Login')
+      }}
+    </button>
+  </form>
+</section>

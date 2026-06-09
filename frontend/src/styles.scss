@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  background:
+    radial-gradient(circle at top left, rgba(255, 183, 107, 0.2), transparent 28%),
+    radial-gradient(circle at top right, rgba(255, 86, 48, 0.18), transparent 30%),
+    linear-gradient(160deg, #160f1f 0%, #0d1727 52%, #091018 100%);
+  color: #fff7e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.content-block {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+}

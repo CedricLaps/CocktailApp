@@ -1,0 +1,50 @@
+<section class="content-block hero">
+  <div class="hero__copy">
+    <p class="eyebrow">Cocktails. Mocktails. Community.</p>
+    <h1>Eine Plattform fuer Rezepte, Favoriten und kreative Drink-Ideen.</h1>
+    <p class="lead">
+      CocktailHub sammelt eigene Kreationen, bewertet Klassiker und macht aus Zutatenlisten sofort
+      mixbare Rezepte.
+    </p>
+    <div class="hero__actions">
+      <a routerLink="/recipes" class="button button--primary">Rezepte entdecken</a>
+      <a routerLink="/auth" class="button button--ghost">Konto erstellen</a>
+    </div>
+  </div>
+
+  <div class="hero__card panel">
+    <span class="badge">Heute beliebt</span>
+    @let topRecipe = store.recipes()[0];
+    <h2>{{ topRecipe.name }}</h2>
+    <p>{{ topRecipe.description }}</p>
+    <div class="stats">
+      <div>
+        <strong>{{ topRecipe.averageRating }}</strong>
+        <span>Bewertung</span>
+      </div>
+      <div>
+        <strong>{{ topRecipe.ingredients.length }}</strong>
+        <span>Zutaten</span>
+      </div>
+      <div>
+        <strong>{{ topRecipe.categories.length }}</strong>
+        <span>Kategorien</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-block highlights">
+  <article class="panel feature">
+    <h3>Rezepte verwalten</h3>
+    <p>Eigene Cocktails und Mocktails anlegen, bearbeiten und mit Kategorien strukturieren.</p>
+  </article>
+  <article class="panel feature">
+    <h3>Intelligente Suche</h3>
+    <p>Nach Namen, Zutaten oder Geschmacksprofil filtern und schneller den passenden Drink finden.</p>
+  </article>
+  <article class="panel feature">
+    <h3>Favoriten & Ratings</h3>
+    <p>Lieblingsrezepte speichern, bewerten und mit Kommentaren aus der Community anreichern.</p>
+  </article>
+</section>

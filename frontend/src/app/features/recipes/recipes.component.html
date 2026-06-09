@@ -1,0 +1,296 @@
+<section class="content-block recipes">
+  <div class="recipes__toolbar panel">
+    <div>
+      <p class="eyebrow">Suche & Kategorien</p>
+      <h1>Rezepte durchsuchen</h1>
+    </div>
+
+    <label>
+      Name oder Zutat
+      <input [ngModel]="search()" (ngModelChange)="search.set($event); loadRecipes()" placeholder="z. B. Limette oder Spritz" />
+    </label>
+
+    <label>
+      Kategorie
+      <select [ngModel]="category()" (ngModelChange)="category.set($event); loadRecipes()">
+        <option value="ALLE">Alle</option>
+        <option value="COCKTAIL">Cocktail</option>
+        <option value="MOCKTAIL">Mocktail</option>
+        <option value="FRUCHTIG">Fruchtig</option>
+        <option value="SUESS">Suess</option>
+        <option value="SAUER">Sauer</option>
+        <option value="STARK">Stark</option>
+      </select>
+    </label>
+  </div>
+
+  @if (auth.isLoggedIn()) {
+    <form class="panel recipe-form" (ngSubmit)="submitRecipe()">
+      <div class="recipe-form__intro">
+        <div>
+          <p class="eyebrow">Eigenes Rezept</p>
+          <h2>Neuen Drink anlegen</h2>
+        </div>
+        <span class="session-note">Eingeloggt als {{ auth.username() }}</span>
+      </div>
+
+      <div class="recipe-form__grid">
+        <label>
+          Name
+          <input [(ngModel)]="recipeForm.name" name="name" placeholder="Berry Sour" />
+        </label>
+        <label>
+          Kategorien
+          <input [(ngModel)]="recipeForm.categoryText" name="categoryText" placeholder="COCKTAIL, SAUER" />
+        </label>
+        <label class="recipe-form__full">
+          Beschreibung
+          <input [(ngModel)]="recipeForm.description" name="description" placeholder="Kurzbeschreibung des Drinks" />
+        </label>
+        <label class="recipe-form__full">
+          Anleitung
+          <textarea [(ngModel)]="recipeForm.instructions" name="instructions" rows="4" placeholder="Shake, strain, servieren..."></textarea>
+        </label>
+        <div class="recipe-form__full ingredient-list">
+          <div class="ingredient-list__header">
+            <strong>Zutaten</strong>
+            <button type="button" class="secondary-button" (click)="addIngredient()">Weitere Zutat</button>
+          </div>
+
+          @for (ingredient of recipeForm.ingredients; track $index) {
+            <div class="ingredient-row">
+              <label>
+                Zutat {{ $index + 1 }}
+                <input [(ngModel)]="ingredient.name" [name]="'ingredientName' + $index" placeholder="Gin" />
+              </label>
+              <label>
+                Menge
+                <input [(ngModel)]="ingredient.amount" [name]="'ingredientAmount' + $index" type="number" min="0" step="0.1" />
+              </label>
+              <label>
+                Einheit
+                <select [(ngModel)]="ingredient.unit" [name]="'ingredientUnit' + $index">
+                  @for (unit of units; track unit) {
+                    <option [value]="unit">{{ unit }}</option>
+                  }
+                </select>
+              </label>
+              <button type="button" class="secondary-button ingredient-remove" (click)="removeIngredient($index)">
+                Entfernen
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (!auth.isAdmin()) {
+        <label class="recipe-form__checkbox">
+          <input [(ngModel)]="recipeForm.publicRecipe" name="publicRecipe" type="checkbox" />
+          Als oeffentliches Rezept freigeben, damit andere es sehen und bewerten koennen
+        </label>
+      }
+
+      @if (auth.isAdmin()) {
+        <label class="recipe-form__checkbox">
+          <input [(ngModel)]="recipeForm.global" name="global" type="checkbox" />
+          Als globales Admin-Rezept speichern
+        </label>
+        <label class="recipe-form__checkbox">
+          <input [(ngModel)]="recipeForm.publicRecipe" name="publicRecipeAdmin" type="checkbox" />
+          Zusaetzlich als oeffentliches Community-Rezept sichtbar machen
+        </label>
+      }
+
+      @if (createError()) {
+        <p class="form-message form-message--error">{{ createError() }}</p>
+      }
+
+      @if (createSuccess()) {
+        <p class="form-message form-message--success">{{ createSuccess() }}</p>
+      }
+
+      <button type="submit" [disabled]="loadingCreate()">
+        {{ loadingCreate() ? 'Speichern...' : 'Rezept speichern' }}
+      </button>
+    </form>
+  }
+
+  @if (store.isLoading()) {
+    <p class="loading-state">Rezepte werden geladen...</p>
+  }
+
+  <section class="recipe-section">
+    <div class="section-heading">
+      <p class="eyebrow">Globale Admin-Rezepte</p>
+      <h2>Fuer alle sichtbar</h2>
+    </div>
+    <div class="recipes__grid">
+      @for (recipe of filteredGlobalRecipes(); track recipe.id) {
+        <article class="panel recipe-card">
+          <div class="recipe-card__top">
+            <div>
+              <p class="recipe-card__author">von {{ recipe.author }}</p>
+              <h2>{{ recipe.name }}</h2>
+            </div>
+            <span class="recipe-badge">Global</span>
+          </div>
+
+          <p>{{ recipe.description }}</p>
+
+          <div class="chips">
+            @for (categoryItem of recipe.categories; track categoryItem) {
+              <span>{{ categoryItem }}</span>
+            }
+          </div>
+
+          <ul>
+            @for (ingredient of recipe.ingredients; track ingredient.name) {
+              <li>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</li>
+            }
+          </ul>
+
+          <div class="recipe-card__bottom">
+            <strong>{{ recipe.averageRating ?? '-' }}</strong>
+            <span>{{ recipe.ratings.length }} Bewertungen</span>
+          </div>
+
+          @if (auth.isLoggedIn()) {
+            <form class="rating-form" (ngSubmit)="submitRating(recipe.id)">
+              <label>
+                Sterne
+                <select [(ngModel)]="ratingFormFor(recipe.id).stars" [name]="'globalRatingStars' + recipe.id">
+                  <option [ngValue]="1">1</option>
+                  <option [ngValue]="2">2</option>
+                  <option [ngValue]="3">3</option>
+                  <option [ngValue]="4">4</option>
+                  <option [ngValue]="5">5</option>
+                </select>
+              </label>
+              <label>
+                Kommentar
+                <input [(ngModel)]="ratingFormFor(recipe.id).comment" [name]="'globalRatingComment' + recipe.id" placeholder="Wie hat dir das Rezept gefallen?" />
+              </label>
+              @if (ratingError()[recipe.id]) {
+                <p class="form-message form-message--error">{{ ratingError()[recipe.id] }}</p>
+              }
+              @if (ratingSuccess()[recipe.id]) {
+                <p class="form-message form-message--success">{{ ratingSuccess()[recipe.id] }}</p>
+              }
+              <button type="submit" [disabled]="ratingBusy()[recipe.id]">
+                {{ ratingBusy()[recipe.id] ? 'Speichert...' : 'Bewerten' }}
+              </button>
+            </form>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="recipe-section">
+    <div class="section-heading">
+      <p class="eyebrow">Oeffentliche Community-Rezepte</p>
+      <h2>Von Nutzern geteilt</h2>
+    </div>
+    <div class="recipes__grid">
+      @for (recipe of filteredPublicRecipes(); track recipe.id) {
+        <article class="panel recipe-card">
+          <div class="recipe-card__top">
+            <div>
+              <p class="recipe-card__author">von {{ recipe.author }}</p>
+              <h2>{{ recipe.name }}</h2>
+            </div>
+            <span class="recipe-badge recipe-badge--public">Oeffentlich</span>
+          </div>
+
+          <p>{{ recipe.description }}</p>
+
+          <div class="chips">
+            @for (categoryItem of recipe.categories; track categoryItem) {
+              <span>{{ categoryItem }}</span>
+            }
+          </div>
+
+          <ul>
+            @for (ingredient of recipe.ingredients; track ingredient.name) {
+              <li>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</li>
+            }
+          </ul>
+
+          <div class="recipe-card__bottom">
+            <strong>{{ recipe.averageRating ?? '-' }}</strong>
+            <span>{{ recipe.ratings.length }} Bewertungen</span>
+          </div>
+
+          @if (auth.isLoggedIn()) {
+            <form class="rating-form" (ngSubmit)="submitRating(recipe.id)">
+              <label>
+                Sterne
+                <select [(ngModel)]="ratingFormFor(recipe.id).stars" [name]="'publicRatingStars' + recipe.id">
+                  <option [ngValue]="1">1</option>
+                  <option [ngValue]="2">2</option>
+                  <option [ngValue]="3">3</option>
+                  <option [ngValue]="4">4</option>
+                  <option [ngValue]="5">5</option>
+                </select>
+              </label>
+              <label>
+                Kommentar
+                <input [(ngModel)]="ratingFormFor(recipe.id).comment" [name]="'publicRatingComment' + recipe.id" placeholder="Wie hat dir das Rezept gefallen?" />
+              </label>
+              @if (ratingError()[recipe.id]) {
+                <p class="form-message form-message--error">{{ ratingError()[recipe.id] }}</p>
+              }
+              @if (ratingSuccess()[recipe.id]) {
+                <p class="form-message form-message--success">{{ ratingSuccess()[recipe.id] }}</p>
+              }
+              <button type="submit" [disabled]="ratingBusy()[recipe.id]">
+                {{ ratingBusy()[recipe.id] ? 'Speichert...' : 'Bewerten' }}
+              </button>
+            </form>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  @if (auth.isLoggedIn()) {
+    <section class="recipe-section">
+      <div class="section-heading">
+        <p class="eyebrow">Private Account-Rezepte</p>
+        <h2>Nur fuer dich sichtbar</h2>
+      </div>
+      <div class="recipes__grid">
+        @for (recipe of filteredPrivateRecipes(); track recipe.id) {
+          <article class="panel recipe-card">
+            <div class="recipe-card__top">
+              <div>
+                <p class="recipe-card__author">von {{ recipe.author }}</p>
+                <h2>{{ recipe.name }}</h2>
+              </div>
+              <span class="favorite favorite--active">Privat</span>
+            </div>
+
+            <p>{{ recipe.description }}</p>
+
+            <div class="chips">
+              @for (categoryItem of recipe.categories; track categoryItem) {
+                <span>{{ categoryItem }}</span>
+              }
+            </div>
+
+            <ul>
+              @for (ingredient of recipe.ingredients; track ingredient.name) {
+                <li>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</li>
+              }
+            </ul>
+
+            <div class="recipe-card__bottom">
+              <strong>{{ recipe.averageRating ?? '-' }}</strong>
+              <span>{{ recipe.ratings.length }} Bewertungen</span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</section>
