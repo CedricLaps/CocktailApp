@@ -88,7 +88,7 @@ Dieser Account kann globale Rezepte anlegen. Normale Benutzer legen lokale, eige
 - `Oeffentlich`: von jedem Benutzer erstellbar, fuer alle sichtbar und bewertbar
 - `Privat`: nur fuer den jeweiligen Besitzer sichtbar
 
-## Naechste sinnvolle Schritte
+## Dinge die ich noch nicht eingebunden sind
 
 - Angular-Formulare an die REST-API anbinden
 - JWT im Frontend speichern und bei Requests mitsenden
